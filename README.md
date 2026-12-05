@@ -1,26 +1,17 @@
-<p align="center">
-  <img src="./.github/readme/hero.svg" width="100%" alt="Delivery Studio — a BRD flows through gated pipeline stages toward a human approval gate">
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./.github/readme/title-dark.svg">
+  <img src="./.github/readme/title-light.svg" width="100%" alt="Delivery Studio: governed Salesforce delivery from a business requirements document to reviewed, tested metadata, with a person approving every gate. Production is disabled in the pilot.">
+</picture>
 
-<p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&amp;weight=600&amp;size=18&amp;duration=2600&amp;pause=700&amp;color=F4C65A&amp;center=true&amp;vCenter=true&amp;width=850&amp;height=42&amp;lines=BRD+in.+Reviewed+Salesforce+metadata+out.;Requirements+%E2%86%92+architecture+%E2%86%92+metadata+%E2%86%92+tests.;A+model+response+is+never+accepted+as+test+evidence.;Dev+org+only.+Production+is+hard-disabled+in+the+app." alt="Typing summary of Delivery Studio">
-</p>
-
-<p align="center">
-  <a href="https://salesforce-delivery-agent.vercel.app"><img src="https://img.shields.io/badge/LIVE%20DEMO-open%20the%20studio-F4C65A?style=for-the-badge&amp;labelColor=15103A&amp;logo=vercel&amp;logoColor=white" alt="Live demo"></a>
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/version-0.4.0-BD3CFF?style=for-the-badge&amp;labelColor=15103A" alt="Version 0.4.0">
-  <img src="https://img.shields.io/github/last-commit/kamikaze1120/salesforce-delivery-agent?style=for-the-badge&amp;labelColor=15103A&amp;color=F4C65A" alt="Last commit">
-  <a href="https://github.com/kamikaze1120/salesforce-delivery-agent/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/kamikaze1120/salesforce-delivery-agent/ci.yml?branch=main&amp;style=for-the-badge&amp;labelColor=15103A&amp;label=app%20checks" alt="App checks"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/kamikaze1120/salesforce-delivery-agent?style=for-the-badge&amp;labelColor=15103A&amp;color=F4C65A" alt="MIT license"></a>
-  <img src="https://img.shields.io/badge/node-22.x-4fc3ff?style=for-the-badge&amp;labelColor=15103A" alt="Node 22">
+<p>
+  <a href="https://salesforce-delivery-agent.vercel.app"><img src="https://img.shields.io/badge/open_the_studio-live-2f55d4?style=flat&amp;labelColor=18212f" alt="Live demo"></a>
+  <a href="https://github.com/kamikaze1120/salesforce-delivery-agent/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/kamikaze1120/salesforce-delivery-agent/ci.yml?branch=main&amp;style=flat&amp;label=app%20checks&amp;labelColor=18212f" alt="App checks"></a>
+  <img src="https://img.shields.io/badge/version-0.4.0-5c6878?style=flat&amp;labelColor=18212f" alt="Version 0.4.0">
+  <img src="https://img.shields.io/badge/node-22.x-5c6878?style=flat&amp;labelColor=18212f" alt="Node 22">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/kamikaze1120/salesforce-delivery-agent?style=flat&amp;labelColor=18212f&amp;color=5c6878" alt="MIT license"></a>
 </p>
 
 **Delivery Studio** is a governed Salesforce delivery agent. You give it a business requirements document (BRD). It produces a requirement-linked plan, follow-up questions, Jira stories, a reviewed architecture, concept mockups, allowlisted Salesforce metadata, and requirement-linked tests. It then validates and tests that exact package, and makes a bounded repair when a non-production stage fails. A human approves every gate.
-
-<p align="center"><sub><code>BRD → SDLC</code> ✦ <code>HUMAN APPROVAL</code> ✦ <code>SALESFORCE MCP</code> ✦ <code>JIRA</code> ✦ <code>GITHUB ACTIONS</code> ✦ <code>SUPABASE</code></sub></p>
 
 > [!WARNING]
 > **Pilot scope. Read this first.**
@@ -28,53 +19,36 @@
 > - **Production promotion is hard-disabled in the app** and returns `403`. The repository includes a gated GitHub Actions path (Dev → QA → UAT → business approval → production), but the saved pipeline configuration is **disabled**. It has **never** been run end to end against live orgs.
 > - Passing unit tests or a green Vercel build does **not** mean the app is ready for Salesforce production. See [environment readiness](docs/ENVIRONMENT-READINESS.md).
 
-<h2 align="center">✦ HOW A DELIVERY FLOWS ✦</h2>
-<p align="center"><sub>EVERY ARROW INTO A STAGE PASSES A HUMAN GATE</sub></p>
+## How a delivery flows
 
-```mermaid
-flowchart LR
-  BRD["📄 BRD<br/>text / Markdown"] --> REQ["Requirements<br/>stories · questions · test cases"]
-  REQ -->|plan approval| ARCH["Architecture<br/>license-aware"]
-  ARCH --> MOCK["Mockups<br/>revise · approve"]
-  MOCK -->|design approval| GEN["Metadata generation<br/>allowlisted paths"]
-  GEN -->|code review| VAL["Validate<br/>RunLocalTests · rollbackOnError"]
-  VAL --> TEST["Tests<br/>Apex · declarative Playwright"]
-  TEST --> GATE{"Quality gate<br/>coverage · security · perf<br/>license · regression"}
-  GATE -->|fail, budget left| REP["Bounded repair<br/>frozen tests + original BRD"]
-  REP --> VAL
-  GATE -->|pass| DEV["✅ Dev org<br/>human-approved deploy"]
-  DEV -.->|disabled in pilot| PROD["⛔ Production"]
+*Every arrow into a stage passes a human gate, and a failed stage gets a bounded repair rather than a free hand.*
 
-  classDef gold fill:#071331,stroke:#B17A23,color:#ffe293
-  classDef purple fill:#13052d,stroke:#BD3CFF,color:#fff0b7
-  classDef sky fill:#04061d,stroke:#4fc3ff,color:#c9ecff
-  classDef off fill:#1a0a12,stroke:#ff5f6d,color:#ffd3d6,stroke-dasharray:4 4
-  class BRD,REQ,ARCH,MOCK gold
-  class GEN,VAL,TEST,REP purple
-  class GATE,DEV sky
-  class PROD off
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./.github/readme/flow-dark.svg">
+  <img src="./.github/readme/flow-light.svg" width="100%" alt="Delivery flow: BRD, requirements, architecture (plan approval), mockups, metadata (design approval), validate (code review), tests and quality gate. A pass goes to a human-approved Dev org deploy; a failure with budget left triggers a bounded repair and re-validation. Production is disabled in the pilot.">
+</picture>
 
 <table>
   <tr>
-    <td width="33%" valign="top">🧭 <b>Clarify</b><br><sub>Reads the original BRD and asks blocking questions. Builds Jira stories and structured test cases that cover every acceptance criterion.</sub></td>
-    <td width="33%" valign="top">🏛️ <b>Architect + mock up</b><br><sub>Code generation needs an approved Salesforce architecture first. Concept mockups go through revisions and an approval.</sub></td>
-    <td width="33%" valign="top">🧱 <b>Generate</b><br><sub>Writes Apex, custom objects, draft Flows, permission sets, LWC, triggers, tabs and Lightning apps, with strict metadata path checks.</sub></td>
+    <td width="33%" valign="top"><b>Clarify</b><br><sub>Reads the original BRD and asks blocking questions. Builds Jira stories and structured test cases that cover every acceptance criterion.</sub></td>
+    <td width="33%" valign="top"><b>Architect + mock up</b><br><sub>Code generation needs an approved Salesforce architecture first. Concept mockups go through revisions and an approval.</sub></td>
+    <td width="33%" valign="top"><b>Generate</b><br><sub>Writes Apex, custom objects, draft Flows, permission sets, LWC, triggers, tabs and Lightning apps, with strict metadata path checks.</sub></td>
   </tr>
   <tr>
-    <td valign="top">🧪 <b>Validate + test</b><br><sub>Validates the exact package with <code>RunLocalTests</code>, <code>rollbackOnError</code>, and warnings treated as failures. Then runs Apex and declarative browser tests.</sub></td>
-    <td valign="top">🛡️ <b>Quality gate</b><br><sub>Unknown or incomplete evidence blocks promotion. Evidence comes from observed results only, never from model claims or uploaded pass files.</sub></td>
-    <td valign="top">🔁 <b>Bounded repair</b><br><sub>Has a repair budget and a pause switch. It cannot touch tests, requirements, mockups or permission sets. Ambiguous writes stop the automation.</sub></td>
+    <td valign="top"><b>Validate + test</b><br><sub>Validates the exact package with <code>RunLocalTests</code>, <code>rollbackOnError</code>, and warnings treated as failures. Then runs Apex and declarative browser tests.</sub></td>
+    <td valign="top"><b>Quality gate</b><br><sub>Unknown or incomplete evidence blocks promotion. Evidence comes from observed results only, never from model claims or uploaded pass files.</sub></td>
+    <td valign="top"><b>Bounded repair</b><br><sub>Has a repair budget and a pause switch. It cannot touch tests, requirements, mockups or permission sets. Ambiguous writes stop the automation.</sub></td>
   </tr>
   <tr>
-    <td valign="top">👥 <b>Separation of duties</b><br><sub>A configurable rule (warn by default, or enforce) checks that the person who approves is not the author or a previous approver.</sub></td>
-    <td valign="top">🔔 <b>Attention feed</b><br><sub>Role-aware in-app notifications for questions and review decisions waiting on you.</sub></td>
-    <td valign="top">🧾 <b>Review aid + release report</b><br><sub>A per-file change summary for code review, and a traceable release report after UAT.</sub></td>
+    <td valign="top"><b>Separation of duties</b><br><sub>A configurable rule (warn by default, or enforce) checks that the person who approves is not the author or a previous approver.</sub></td>
+    <td valign="top"><b>Attention feed</b><br><sub>Role-aware in-app notifications for questions and review decisions waiting on you.</sub></td>
+    <td valign="top"><b>Review aid + release report</b><br><sub>A per-file change summary for code review, and a traceable release report after UAT.</sub></td>
   </tr>
 </table>
 
-<h2 align="center">◈ TRY IT IN 60 SECONDS ◈</h2>
-<p align="center"><sub>NO CREDENTIALS NEEDED FOR THE SAMPLE</sub></p>
+## Try it in 60 seconds
+
+*The sample workspace needs no credentials, makes no live LLM calls and deploys nothing.*
 
 ```sh
 git clone https://github.com/kamikaze1120/salesforce-delivery-agent.git
@@ -90,8 +64,9 @@ npm test        # node --test: 204 test cases across 41 files
 npm run build   # runs scripts/check.mjs
 ```
 
-<h2 align="center">◆ GROUNDING AND SAFETY ◆</h2>
-<p align="center"><sub>LIMITS ON UNSUPPORTED BEHAVIOR</sub></p>
+## Grounding and safety
+
+*The model proposes; only observed Salesforce and Playwright results count as evidence.*
 
 "Zero hallucinations" cannot be guaranteed. Instead, the studio grounds the work in exact BRD excerpts, requirement IDs, reviewed mockups, frozen test expectations, strict metadata paths, verified target identities, a signed runner identity, and **actual** Salesforce and Playwright results. **A model response is never accepted as test evidence.**
 
@@ -101,38 +76,23 @@ npm run build   # runs scripts/check.mjs
 - **Out of scope**: Flows stay in Draft. Activation, destructive changes, data migration, managed packages and broad org administration are not automated. There is no automatic production repair or rollback.
 - **Agent contracts** ([config/agent-contracts.json](config/agent-contracts.json)): no agent approves production, edits acceptance criteria to make a test pass, or retries an ambiguous write.
 
-<h2 align="center">✦ ARCHITECTURE ✦</h2>
-<p align="center"><sub>A ZERO-FRAMEWORK NODE APP, A TRUSTED RUNNER AND YOUR ACCOUNTS</sub></p>
+## Architecture
 
-```mermaid
-flowchart LR
-  UI["public/<br/>vanilla JS SPA"] --> API["/api/service<br/>lib/handler.mjs"]
-  API --> DB[("Supabase<br/>auth · workspaces · encrypted creds")]
-  API --> LLM["Your LLM<br/>OpenAI · Azure OpenAI · Groq"]
-  API --> JIRA["Jira Cloud"]
-  API --> SF["Salesforce Dev org<br/>OAuth (PKCE)"]
-  API -->|dispatch| GHA["GitHub Actions<br/>trusted runner/"]
-  GHA -->|OIDC-bound evidence| API
-  GHA --> MCP["Restricted MCP bridge"] --> SF
+*A zero-framework Node app, a trusted runner, and accounts you own.*
 
-  classDef gold fill:#071331,stroke:#B17A23,color:#ffe293
-  classDef purple fill:#13052d,stroke:#BD3CFF,color:#fff0b7
-  classDef sky fill:#04061d,stroke:#4fc3ff,color:#c9ecff
-  class UI,API gold
-  class GHA,MCP purple
-  class DB,LLM,JIRA,SF sky
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./.github/readme/architecture-dark.svg">
+  <img src="./.github/readme/architecture-light.svg" width="100%" alt="Architecture: the vanilla JS web app calls the service API, which uses Supabase, your LLM, Jira Cloud and the Salesforce Dev org over OAuth, and dispatches a GitHub Actions trusted runner that reaches Salesforce through a restricted MCP bridge and returns OIDC-bound evidence.">
+</picture>
 
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=nodejs,js,html,css,supabase,vercel,githubactions&amp;theme=dark" alt="Node.js, JavaScript, HTML, CSS, Supabase, Vercel, GitHub Actions">
-</p>
-<p align="center"><sub>Node.js 22 (<code>node:http</code>, one dependency: <code>fast-xml-parser</code>) · Supabase · Vercel · GitHub Actions · pinned Salesforce CLI, Code Analyzer and Playwright on the runner</sub></p>
+**Stack:** Node.js 22 (`node:http`, one dependency: `fast-xml-parser`) · Supabase · Vercel · GitHub Actions · pinned Salesforce CLI, Code Analyzer and Playwright on the runner
 
-<h2 align="center">◈ DEPLOY + CONNECT ◈</h2>
-<p align="center"><sub>EVERYTHING IS PER WORKSPACE. NO HARDCODED CUSTOMER ACCOUNTS</sub></p>
+## Deploy and connect
+
+*Everything is configured per workspace. There are no hardcoded customer accounts.*
 
 <details>
-<summary><b>☁️ Deploy the web app to Vercel</b></summary>
+<summary><b>Deploy the web app to Vercel</b></summary>
 
 <br>
 
@@ -149,7 +109,7 @@ Merging into `main` triggers the Vercel production build of the **web app only**
 </details>
 
 <details>
-<summary><b>⚙️ Environment variables</b> (names only)</summary>
+<summary><b>Environment variables</b> (names only)</summary>
 
 <br>
 
@@ -170,7 +130,7 @@ Generate a key with `node -e "console.log(require('node:crypto').randomBytes(32)
 </details>
 
 <details>
-<summary><b>🔌 Connections</b></summary>
+<summary><b>Connections</b></summary>
 
 <br>
 
@@ -189,7 +149,7 @@ Generate a key with `node -e "console.log(require('node:crypto').randomBytes(32)
 </details>
 
 <details>
-<summary><b>🏃 Runner, quality gates and recovery</b></summary>
+<summary><b>Runner, quality gates and recovery</b></summary>
 
 <br>
 
@@ -201,8 +161,9 @@ Generate a key with `node -e "console.log(require('node:crypto').randomBytes(32)
 
 </details>
 
-<h2 align="center">◆ STATUS ◆</h2>
-<p align="center"><sub>HONEST CHECKPOINT</sub></p>
+## Status
+
+*An honest checkpoint: what has been verified live, and what is still open.*
 
 | Area | Verified | Still open |
 |---|---|---|
@@ -214,7 +175,7 @@ Generate a key with `node -e "console.log(require('node:crypto').randomBytes(32)
 The backlog has items **B01–B43**: the 35 original audit items, B36 from quality-adapter CI, and B37–B43 Salesforce expansion stories. Each one has acceptance criteria, dependencies and required evidence: [docs/BACKLOG.md](docs/BACKLOG.md) · [docs/WORK-STATUS.md](docs/WORK-STATUS.md).
 
 <details>
-<summary><b>📚 Documentation map</b></summary>
+<summary><b>Documentation map</b></summary>
 
 <br>
 
@@ -233,11 +194,10 @@ Copado is no longer used by the pipeline. Old connection records are kept only f
 
 </details>
 
-<h2 align="center">✦ LICENSE ✦</h2>
+## License
 
-<p align="center">MIT — see <a href="LICENSE">LICENSE</a>. Salesforce, GitHub, Vercel, Supabase, model providers and Playwright have their own terms. No provider subscription is included.</p>
+MIT — see [LICENSE](LICENSE). Salesforce, GitHub, Vercel, Supabase, model providers and Playwright have their own terms. No provider subscription is included.
 
-<p align="center">
-  <sub><code>◉ HUMAN-GOVERNED DELIVERY // GILDED ORBIT</code></sub><br>
-  <sub>Built by <a href="https://github.com/kamikaze1120">@kamikaze1120</a></sub>
-</p>
+<br>
+
+<sub>Delivery Studio · human-governed Salesforce delivery · built by <a href="https://github.com/kamikaze1120">@kamikaze1120</a></sub>
